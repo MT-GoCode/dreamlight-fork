@@ -1,0 +1,100 @@
+/workspace/.venv311/lib/python3.11/site-packages/torch/utils/cpp_extension.py:28: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import packaging  # type: ignore[attr-defined]
+
+======================================================================
+DreamLight Image Harmonization - Separate FG/BG
+======================================================================
+
+[1/6] Loading models...
+  - Loading Stable Diffusion 1.5 components...
+/workspace/.venv311/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+  - Modifying UNet for IC-Light...
+  - Loading DreamLight weights...
+  - Moving models to cuda...
+  - Loading IP-Adapter...
+  - Loading Spectral Foreground Fixer...
+Loading weights from: ckpt/SD15/vqmodel
+
+[2/6] Loading images...
+  - Foreground: (512, 512, 3) from subject.png
+  - Background: (512, 512, 3) from background.png
+  - Mask: (512, 512, 1) from mask.png
+  - Working resolution: 512x512
+
+[3/6] Preparing conditioning inputs...
+
+[4/6] Encoding prompts...
+/workspace/DreamLight/harmonize_separate.py:152: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  token_ids = torch.tensor(tokens).to(device=device, dtype=torch.int64)
+/workspace/.venv311/lib/python3.11/site-packages/torch/functional.py:504: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3526.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/workspace/DreamLight/SD15/ip_adapter/resampler.py:320: UserWarning: Casting complex values to real discards the imaginary part (Triggered internally at ../aten/src/ATen/native/Copy.cpp:299.)
+  x_spectral = torch.fft.ifft2(x_spectral, s=(h, w)).float()
+
+[5/6] Running diffusion relighting...
+  - Steps: 25, CFG: 3.5, Seed: 42
+Traceback (most recent call last):
+  File "/workspace/DreamLight/harmonize_separate.py", line 452, in <module>
+    harmonize(args.foreground, args.background, args.mask, args.output, config)
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/DreamLight/harmonize_separate.py", line 382, in harmonize
+    noise_pred = unet(
+                 ^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/DreamLight/harmonize_separate.py", line 227, in hooked_unet_forward
+    return unet_original_forward(new_sample, timestep, encoder_hidden_states, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/diffusers/models/unets/unet_2d_condition.py", line 1244, in forward
+    sample = self.mid_block(
+             ^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/diffusers/models/unets/unet_2d_blocks.py", line 880, in forward
+    hidden_states = attn(
+                    ^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/diffusers/models/transformers/transformer_2d.py", line 427, in forward
+    hidden_states = block(
+                    ^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/diffusers/models/attention.py", line 552, in forward
+    attn_output = self.attn2(
+                  ^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.venv311/lib/python3.11/site-packages/diffusers/models/attention_processor.py", line 605, in forward
+    return self.processor(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/DreamLight/SD15/ip_adapter/attention_processor.py", line 488, in __call__
+    ip_hidden_states = position_scaled_dot_product_attention(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/DreamLight/SD15/ip_adapter/attention_processor.py", line 58, in position_scaled_dot_product_attention
+    attn_weight_right = position_attn_weight[1] * right_matrix
+                        ~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: tuple index out of range

@@ -1,0 +1,43 @@
+/workspace/.venv311/lib/python3.11/site-packages/torch/utils/cpp_extension.py:28: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import packaging  # type: ignore[attr-defined]
+
+======================================================================
+DreamLight Single Image Harmonization
+======================================================================
+
+[1/6] Loading models...
+  - Loading Stable Diffusion 1.5 components...
+/workspace/.venv311/lib/python3.11/site-packages/huggingface_hub/file_download.py:942: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+  - Modifying UNet for IC-Light...
+  - Loading DreamLight weights...
+  - Moving models to cuda...
+  - Loading IP-Adapter...
+  - Loading Spectral Foreground Fixer...
+Loading weights from: ckpt/SD15/vqmodel
+
+[2/6] Loading images...
+  - Composite: (585, 1024, 3) from full.jpg
+  - Mask: (585, 1024, 1) from mask.png
+
+[3/6] Preprocessing...
+
+[4/6] Encoding prompts...
+/workspace/DreamLight/harmonize_single.py:153: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  token_ids = torch.tensor(tokens).to(device=device, dtype=torch.int64)
+
+[5/6] Running diffusion relighting...
+  - Steps: 25, CFG: 3.5, Seed: 42
+/workspace/.venv311/lib/python3.11/site-packages/torch/functional.py:504: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3526.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/workspace/DreamLight/SD15/ip_adapter/resampler.py:320: UserWarning: Casting complex values to real discards the imaginary part (Triggered internally at ../aten/src/ATen/native/Copy.cpp:299.)
+  x_spectral = torch.fft.ifft2(x_spectral, s=(h, w)).float()
+  0%|          | 0/25 [00:00<?, ?it/s]  4%|▍         | 1/25 [00:00<00:09,  2.55it/s] 12%|█▏        | 3/25 [00:00<00:03,  5.69it/s] 20%|██        | 5/25 [00:00<00:02,  7.41it/s] 28%|██▊       | 7/25 [00:00<00:02,  8.35it/s] 36%|███▌      | 9/25 [00:01<00:01,  8.97it/s] 40%|████      | 10/25 [00:01<00:01,  9.12it/s] 48%|████▊     | 12/25 [00:01<00:01,  9.48it/s] 56%|█████▌    | 14/25 [00:01<00:01,  9.75it/s] 60%|██████    | 15/25 [00:01<00:01,  9.78it/s] 68%|██████▊   | 17/25 [00:01<00:00,  9.96it/s] 76%|███████▌  | 19/25 [00:02<00:00, 10.12it/s] 84%|████████▍ | 21/25 [00:02<00:00, 10.23it/s] 92%|█████████▏| 23/25 [00:02<00:00, 10.30it/s]100%|██████████| 25/25 [00:02<00:00, 10.32it/s]100%|██████████| 25/25 [00:02<00:00,  9.14it/s]
+
+[6/6] Applying SFF refinement...
+
+======================================================================
+✓ Harmonization complete!
+  Output saved to: harmonized.png
+======================================================================
+

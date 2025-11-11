@@ -33,7 +33,7 @@ class MaskConditionEncoder(nn.Module):
     def __init__(
         self,
         in_ch: int,
-        out_ch: int = 192,
+        out_ch: int = 768,
         res_ch: int = 768,
         stride: int = 16,
     ) -> None:

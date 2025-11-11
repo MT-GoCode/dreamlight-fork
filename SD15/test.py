@@ -3,7 +3,7 @@ import math
 import numpy as np
 import torch
 import safetensors.torch as sf
-import db_examples
+# import db_examples
 from torchvision import transforms
 
 from PIL import Image
@@ -20,12 +20,12 @@ from tqdm import tqdm
 import sys
 sys.path.append("SD15/FixDetails")
 from detail_fixer import DetailsFixer
-detail_fixer = DetailsFixer(model_path="xxx/vqmodel")
+detail_fixer = DetailsFixer(model_path="ckpt/SD15/vqmodel")
 
 
 # adapter
 image_encoder_path = "ckpt/CLIP/models"
-ip_ckpt = 'ckpt/SD15/ip_ckpt/adapter.bin'
+ip_ckpt = 'ckpt/SD15/adapter.bin'
 device = "cuda"
 
 sd15_name = 'stablediffusionapi/realistic-vision-v51'

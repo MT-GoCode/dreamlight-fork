@@ -23,9 +23,27 @@ from torchvision import transforms
 
 
 class DetailsFixer(object):
-    def __init__(self, model_path="vqmodel", model_size="large", shorter_size=512, max_longer_size=2048, device=torch.device("cuda:0")):
+    def __init__(self, model_path="vqmodel", model_size="large", shorter_size=512, max_longer_size=2048, device=torch.device("cuda")):
         if model_size == "large":
-            self.model = AsymmetricAutoencoderKL.from_pretrained(model_path, extra_channels=3)
+            # self.model = AsymmetricAutoencoderKL.from_pretrained(model_path, extra_channels=3)
+
+            self.model = AsymmetricAutoencoderKL(
+                in_channels=3,
+                out_channels=6,
+                down_block_types=("DownEncoderBlock2D",) * 4,
+                down_block_out_channels=(128, 256, 512, 512),
+                layers_per_down_block=2,
+                up_block_types=("UpDecoderBlock2D",) * 4,
+                up_block_out_channels=(192, 384, 768, 768),
+                layers_per_up_block=4,
+                latent_channels=4,
+                extra_channels=3,
+            )
+
+            # Load weights directly from .safetensors file
+            print(f"Loading weights from: {model_path}")
+            state_dict = load_file(model_path + "/diffusion_pytorch_model.safetensors")
+            missing, unexpected = self.model.load_state_dict(state_dict, strict=False)
         elif model_size == "medium":
             self.model = AutoencoderKL.from_pretrained(model_path)
         self.model_size = model_size

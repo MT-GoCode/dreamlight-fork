@@ -398,6 +398,9 @@ class IPAttnProcessor2_0(torch.nn.Module):
         # 均为(B,L,C)
         # hidden_states: forward的噪声; encoder_hidden_states中L的前77为text，后16为image guidance
 
+        # Extract ip_adapter dimensions from kwargs or compute from hidden_states
+        ip_adapter_h = kwargs.get('ip_adapter_h', None)
+        ip_adapter_w = kwargs.get('ip_adapter_w', None)
 
         if attention_mask is not None:
             # attention_mask: (B, C, H, W)
@@ -407,6 +410,21 @@ class IPAttnProcessor2_0(torch.nn.Module):
             # attention_mask = attention_mask.reshape(b, -1, c)
             _, _, ip_adapter_h, ip_adapter_w = attention_mask.shape
             attention_mask = attention_mask.flatten(-2).permute(0, 2, 1)
+        else:
+            # No attention_mask provided, create default and compute dimensions
+            if ip_adapter_h is None or ip_adapter_w is None:
+                # Compute from hidden_states if not provided
+                if input_ndim == 4:
+                    _, _, ip_adapter_h, ip_adapter_w = hidden_states.shape
+                else:
+                    # Assume square feature map from sequence length
+                    import math
+                    seq_len = hidden_states.shape[1]
+                    ip_adapter_h = ip_adapter_w = int(math.sqrt(seq_len))
+
+            # Create default attention mask (all ones - no masking)
+            # Note: Will be reshaped later to match hidden_states sequence length
+            attention_mask = None  # Will create after hidden_states processing
             
 
             # attention_mask:(b,c,H*W)
@@ -476,6 +494,12 @@ class IPAttnProcessor2_0(torch.nn.Module):
 
         ip_hidden_states = ip_hidden_states.transpose(1, 2).reshape(batch_size, -1, attn.heads * head_dim)
         ip_hidden_states = ip_hidden_states.to(query.dtype)
+
+        # Create default attention_mask if not provided
+        if attention_mask is None:
+            # Match the shape of hidden_states
+            attention_mask = torch.ones(batch_size, hidden_states.shape[1], 1,
+                                       device=hidden_states.device, dtype=hidden_states.dtype)
 
         # TODO
         hidden_states = hidden_states + self.scale * ip_hidden_states * attention_mask.to(ip_hidden_states.dtype)
